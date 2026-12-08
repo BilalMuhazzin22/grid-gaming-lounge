@@ -10,6 +10,7 @@
   --paper: #f4f3ef;
   --paper-2: #eae8e1;
   --paper-3: #dedbd2;
+  --mid: #a3a29c;          /* the grey step between black and paper in the scroll colour change */
   --muted: #5b5953;
   --line: rgba(12, 12, 13, 0.14);
   --line-faint: rgba(12, 12, 13, 0.055);
@@ -75,6 +76,31 @@ table { border-collapse: collapse; }
 .skip-link:focus { transform: none; }
 
 .wrap { width: var(--wrap); margin-inline: auto; }
+
+/* ---------- Scroll colour change ----------
+   tones() in main.js sets data-tone on <html> from the section crossing the middle
+   of the screen, and the whole page fades to it: black, grey, paper. Sections go
+   see-through so the fade fills the screen. Without JS each section keeps its own colour. */
+html[data-tone="paper"]  { --page-bg: var(--paper);   --topo-c: rgba(12, 12, 13, .085); }
+html[data-tone="mid"]    { --page-bg: var(--mid);     --topo-c: rgba(12, 12, 13, .15); }
+html[data-tone="ink"]    { --page-bg: var(--ink);     --topo-c: rgba(244, 243, 239, .075); }
+body { transition: background-color .7s var(--ease); }
+.toned body { background-color: var(--page-bg, var(--paper)); }
+.toned main > section:not(.hero), .toned .footer { background-color: transparent; }
+section.tone-mid { background-color: var(--mid); --muted: #2f2e2b; --line: rgba(12, 12, 13, .2); }
+
+/* Background lines: a fixed layer behind the see-through sections. The tile is drawn as a
+   mask, so its colour (--topo-c) fades with the page; tones() drifts it slowly on scroll. */
+.topo { display: none; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.toned .topo { display: block; }
+.topo-lines {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 1600px);
+  background-color: var(--topo-c, transparent);
+  -webkit-mask: url("../assets/contours.svg") 50% 0 / 1600px 1600px repeat;
+          mask: url("../assets/contours.svg") 50% 0 / 1600px 1600px repeat;
+  transition: background-color .7s var(--ease);
+  will-change: transform;
+}
 
 /* ---------- Grounds ---------- */
 .gridbg {
@@ -288,21 +314,52 @@ table { border-collapse: collapse; }
 }
 .hero-loc { display: inline-flex; align-items: center; gap: 6px; }
 .hero-loc .i { width: 16px; height: 16px; color: var(--red); }
-.hero-stage { min-height: 160px; display: grid; place-items: center; }
+/* --word-w sizes the pixel GRID word, --ctrl-w the controller. They are separate,
+   and both are capped by the stage height so word + controller + shadow always fit. */
+.hero-stage {
+  --word-w: min(94cqw, 230cqh);
+  --ctrl-w: min(34.3cqw, 83.6cqh);
+  min-height: 160px; display: grid; place-items: start center; container-type: size;
+}
+/* the word sits at the top; the controller hangs over its lower edge */
+.hero-group { position: relative; width: var(--word-w); margin-top: clamp(4px, 2cqh, 24px); }
+.hero-word { display: grid; place-items: center; aspect-ratio: 3.35; }
 .hero-fallback {
-  font: 900 clamp(120px, 30vw, 420px)/.8 var(--f-display); letter-spacing: -.04em;
+  font: 900 calc(var(--word-w) * .38)/.8 var(--f-display); letter-spacing: -.04em;
   visibility: hidden;
 }
 .no-canvas .hero-fallback { visibility: visible; }
+
+/* The 3D controller (js/controller3d.js) */
+.hero-3d {
+  --shadow: 0; /* the 3D script raises it as the controller lands */
+  position: absolute; z-index: 1; pointer-events: none;
+  left: 50%; top: 56%; width: var(--ctrl-w); margin-left: calc(var(--ctrl-w) / -2); aspect-ratio: 1.6;
+}
+.hero-3d.no-3d:not(.is-3d), html:not(.js) .hero-3d { --shadow: 1; }
+.hero-3d-canvas {
+  position: absolute; left: -10%; top: -10%; width: 120%; height: 120%;
+  opacity: 0; transition: opacity .5s var(--ease);
+}
+.hero-3d-still {
+  display: block; width: 100%; height: auto;
+  opacity: 0; transition: opacity .5s var(--ease);
+}
+.hero-3d.is-3d .hero-3d-canvas { opacity: 1; }
+.hero-3d.no-3d:not(.is-3d) .hero-3d-still, html:not(.js) .hero-3d-still { opacity: 1; }
+.hero-3d-shadow {
+  position: absolute; left: 18%; right: 18%; bottom: -9%; height: 11%; z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(12, 12, 13, .34) 0%, rgba(12, 12, 13, .12) 45%, transparent 72%);
+  transform: scale(calc(.55 + .45 * var(--shadow, 1)));
+  opacity: var(--shadow, 1);
+}
+
 .hero-bottom {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .8fr);
   gap: 32px 64px; align-items: end;
 }
-.hero-title {
-  font: 900 clamp(40px, 5.6vw, 84px)/.92 var(--f-display);
-  letter-spacing: -.02em; text-transform: uppercase;
-}
-.hero-lead { margin: 18px 0 28px; font-size: clamp(17px, 1.4vw, 20px); max-width: 46ch; }
+.hero-lead { margin: 0 0 28px; font-size: clamp(17px, 1.4vw, 20px); max-width: 46ch; }
 .hero-facts {
   display: grid; border: 2px solid var(--ink); border-radius: var(--r);
   background: rgba(244, 243, 239, .86); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
@@ -612,7 +669,30 @@ table { border-collapse: collapse; }
 /* =====================================================================
    Reviews
    ===================================================================== */
-.reviews { padding: var(--sec-pad) 0; background: var(--paper-2); }
+.reviews { position: relative; padding: var(--sec-pad) 0; overflow: hidden; }
+.reviews > .wrap { position: relative; z-index: 1; }
+/* giant faint rows behind the reviews; main.js slides them sideways with the scroll */
+.reviews-marquee {
+  position: absolute; inset: 0; display: grid; align-content: space-between;
+  padding: clamp(16px, 3vw, 40px) 0; pointer-events: none; user-select: none;
+}
+.mq-row {
+  width: max-content; white-space: nowrap;
+  font: 900 clamp(84px, 13vw, 210px)/.9 var(--f-display); letter-spacing: -.03em; text-transform: uppercase;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(244, 243, 239, .1);
+  transform: translate3d(-20%, 0, 0); will-change: transform;
+}
+.mq-row-fill { color: rgba(244, 243, 239, .045); -webkit-text-stroke: 0; }
+.mq-row .mq-sep { color: var(--glow); -webkit-text-stroke: 0; opacity: .22; margin: 0 .25em; }
+/* the rows fade in with the black, so they never sit on paper mid-change */
+.toned .reviews-marquee { opacity: 0; transition: opacity .7s var(--ease); }
+.toned[data-tone="ink"] .reviews-marquee { opacity: 1; }
+/* the rating block on black */
+.dark .star-grid { border-color: var(--night-text); }
+.dark .star-grid span { border-left-color: var(--night-line); color: var(--night-text); }
+.dark .rating-num span, .dark .rating-count, .dark .rating span, .dark .review figcaption { color: var(--night-muted); }
+.dark .btn-ink { background: var(--paper); color: var(--ink); }
+.dark .review { background: var(--ink-2); border-color: var(--night-line); }
 .reviews-empty { display: grid; grid-template-columns: 1fr auto; gap: 40px 64px; align-items: center; }
 .reviews-empty .section-intro { margin-top: 20px; }
 .reviews-empty .btn { margin-top: 28px; }
@@ -728,6 +808,8 @@ table { border-collapse: collapse; }
   .section-head { grid-template-columns: 1fr; align-items: start; }
   .hero-bottom { grid-template-columns: 1fr; }
   .hero-facts { max-width: 560px; }
+  /* one column: a stage sized to the word, centred in the free space */
+  .hero-stage { height: 46vw; align-self: center; --word-w: min(96cqw, 220cqh); --ctrl-w: min(40.5cqw, 83.6cqh); }
   .rates-grid { grid-template-columns: 1fr; }
   .promo { grid-template-columns: 1fr; }
   .visit-grid { grid-template-columns: 1fr; }
@@ -740,6 +822,8 @@ table { border-collapse: collapse; }
 
 @media (max-width: 760px) {
   :root { --header-h: 64px; }
+  .hero-stage { height: max(240px, 66vw); --ctrl-w: 67cqw; }
+  .hero-3d { top: 52%; }
   body { font-size: 16px; }
   .status-pill { display: none; }
   .header-actions .btn-sm { display: none; }

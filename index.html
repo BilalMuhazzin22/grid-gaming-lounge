@@ -25,6 +25,8 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <!-- Background lines behind the page (assets/contours.svg, built by source/build_contours.py) -->
+  <div class="topo" aria-hidden="true"><div class="topo-lines"></div></div>
 
   <!-- Intro: the starting-grid lights. Plays once per visit, skipped under reduced motion. -->
   <div class="lights" id="lights" aria-hidden="true">
@@ -92,11 +94,20 @@
           <span class="hero-loc"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span data-text="place"></span></span>
         </div>
         <div class="hero-stage" aria-hidden="true">
-          <span class="hero-fallback">GRID</span>
+          <div class="hero-group">
+            <!-- the pixel GRID word is drawn on the hero canvas inside this box -->
+            <div class="hero-word"><span class="hero-fallback">GRID</span></div>
+            <!-- 3D controller modelled in Blender (source/). The image is the fallback when WebGL is off. -->
+            <div class="hero-3d" data-hero-3d data-model="assets/3d/controller.glb" data-light="#ff2a14">
+              <img class="hero-3d-still" src="assets/3d/controller.webp" alt="" width="900" height="613" decoding="async">
+              <canvas class="hero-3d-canvas"></canvas>
+              <span class="hero-3d-shadow"></span>
+            </div>
+          </div>
         </div>
         <div class="hero-bottom">
           <div class="hero-copy" data-enter style="--d:.15s">
-            <h1 class="hero-title" id="hero-title"><span class="sr-only">GRID </span>Gaming Lounge</h1>
+            <h1 class="sr-only" id="hero-title">GRID Gaming Lounge</h1>
             <p class="hero-lead"><strong>Five PS5s and a steering sim in <span data-text="area"></span>.</strong> Bring your squad, grab a controller each and settle it properly.</p>
             <div class="btn-row">
               <a class="btn btn-primary" data-wa="Hi GRID, I'd like to book a station" href="#book"><svg class="i" aria-hidden="true"><use href="#i-wa"/></svg><span>Book on WhatsApp</span></a>
@@ -140,7 +151,7 @@
     </section>
 
     <!-- ============ STATIONS ============ -->
-    <section class="stations gridbg" id="stations" aria-labelledby="stations-title">
+    <section class="stations gridbg tone-mid" id="stations" aria-labelledby="stations-title">
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -240,7 +251,12 @@
     </section>
 
     <!-- ============ REVIEWS ============ -->
-    <section class="reviews" id="reviews" aria-labelledby="reviews-title">
+    <section class="reviews dark" id="reviews" aria-labelledby="reviews-title">
+      <!-- two rows of giant faint text that slide in opposite directions as you scroll (main.js: marquee) -->
+      <div class="reviews-marquee" aria-hidden="true">
+        <div class="mq-row" data-mq-row="rating" data-mq-dir="-1"></div>
+        <div class="mq-row mq-row-fill" data-mq-row="games" data-mq-dir="1"></div>
+      </div>
       <div class="wrap" data-reviews></div>
     </section>
 
@@ -357,5 +373,7 @@
   <script src="js/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+  <script type="module" src="js/controller3d.js"></script>
 </body>
 </html>

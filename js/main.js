@@ -540,8 +540,10 @@
     }
 
     function raster() {
-      const hr = hero.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-      const ac = Math.floor(sr.width / cell), ar = Math.floor((sr.height * 0.94) / cell);
+      // the word fills .hero-word (CSS places and sizes it)
+      const box = $(".hero-word") || stage;
+      const hr = hero.getBoundingClientRect(), sr = box.getBoundingClientRect();
+      const ac = Math.floor(sr.width / cell), ar = Math.floor(sr.height / cell);
       word = [];
       if (ac < 8 || ar < 4) return;
       const k = 8, off = document.createElement("canvas");
@@ -757,6 +759,76 @@
     onScroll();
   }
 
+  /* ------------------------------------------------------------------
+     Scroll colour change: when a section reaches the middle of the screen,
+     the whole page fades to its colour (black, grey or paper). The background
+     lines (.topo) drift at a quarter of the scroll speed for a bit of depth.
+     ------------------------------------------------------------------ */
+  function tones() {
+    const secs = [...$$("main > section"), $(".footer")].filter(Boolean);
+    if (secs.length < 2) return;
+    const lines = $(".topo-lines"), TILE = 1600, DRIFT = 0.25;
+    const toneOf = (s) =>
+      s.classList.contains("dark") ? "ink"
+      : s.classList.contains("tone-mid") ? "mid"
+      : "paper";
+    let current = "", raf = 0;
+    function update() {
+      raf = 0;
+      const line = window.innerHeight * 0.55;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      let active = secs[0];
+      if (atEnd) active = secs[secs.length - 1];
+      else for (const s of secs) { if (s.getBoundingClientRect().top <= line) active = s; else break; }
+      const tone = toneOf(active);
+      if (tone !== current) { current = tone; root.dataset.tone = tone; }
+      if (lines && !reduced) lines.style.transform = `translate3d(0, ${-((window.scrollY * DRIFT) % TILE).toFixed(1)}px, 0)`;
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    root.classList.add("toned");
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    if (lenis) lenis.on("scroll", onScroll);
+  }
+
+  /* ------------------------------------------------------------------
+     Reviews: two rows of giant faint text behind the section slide in
+     opposite directions while it scrolls through the screen.
+     ------------------------------------------------------------------ */
+  function marquee() {
+    const sec = $(".reviews"), rows = $$("[data-mq-row]");
+    if (!sec || !rows.length) return;
+    const sep = '<span class="mq-sep">+</span>';
+    const games = [C.featuredGame && C.featuredGame.title, ...(C.games || []).map((g) => g.title)].filter(Boolean);
+    const text = {
+      rating: [C.googleRating != null ? `${C.googleRating} on Google` : "", "Played at GRID", "Five PS5s", "One sim"].filter(Boolean),
+      games: games.length ? games : ["PS5", "Steering sim"],
+    };
+    rows.forEach((row) => {
+      const words = text[row.dataset.mqRow] || [];
+      const once = words.map((w) => esc(w) + sep).join("");
+      row.innerHTML = once.repeat(Math.max(2, Math.ceil(12 / words.length)));
+    });
+    if (reduced) return;
+    const SPEED = 0.45; // px of sideways travel per px scrolled
+    let raf = 0;
+    function update() {
+      raf = 0;
+      const r = sec.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > window.innerHeight + 50) return;
+      const travel = (window.innerHeight - r.top) * SPEED;
+      rows.forEach((row) => {
+        row.style.transform = `translate3d(calc(-20% + ${(travel * +row.dataset.mqDir).toFixed(1)}px), 0, 0)`;
+      });
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    if (lenis) lenis.on("scroll", onScroll);
+  }
+
   function smoothScroll() {
     if (reduced || !window.Lenis) return;
     lenis = new window.Lenis({ lerp: 0.12, wheelMultiplier: 1 });
@@ -922,8 +994,15 @@
 
   smoothScroll();
   chrome();
+  tones();
+  marquee();
   reticle();
   collageParallax();
+  // If the 3D module never arrives (CDN blocked, old browser), show the rendered still instead.
+  setTimeout(() => {
+    const h = $("[data-hero-3d]");
+    if (h && !h.classList.contains("is-3d")) h.classList.add("no-3d");
+  }, 5000);
   manifesto();
   const grid = heroGrid();
   intro(() => {

@@ -771,7 +771,7 @@ section.tone-mid { background-color: var(--mid); --muted: #2f2e2b; --line: rgba(
 /* =====================================================================
    Footer
    ===================================================================== */
-.footer { padding: var(--sec-pad) 0 32px; overflow: hidden; }
+.footer { padding: var(--sec-pad) 0 0; overflow: hidden; }
 .cta { text-align: center; display: grid; justify-items: center; gap: 22px; padding-bottom: clamp(72px, 10vw, 128px); }
 .cta-title { font: 900 clamp(52px, 10vw, 150px)/.86 var(--f-display); text-transform: uppercase; letter-spacing: -.035em; }
 .cta-title .o { -webkit-text-stroke-color: var(--night-text); }
@@ -782,13 +782,16 @@ section.tone-mid { background-color: var(--mid); --muted: #2f2e2b; --line: rgba(
 .foot-cols li a:hover { color: var(--glow); }
 .foot-cols p { font: 600 17px/1.5 var(--f-display); }
 .foot-status { margin-top: 12px; font-size: 12px !important; letter-spacing: .1em; text-transform: uppercase; display: flex; align-items: center; }
+.foot-legal { margin-top: 8px; font-size: 12px; letter-spacing: .06em; color: var(--night-muted); }
+/* the big logo sits at the very bottom and the footer's overflow cuts it in half:
+   the negative margin pulls the bottom half of the line box out of the footer */
 .foot-mark {
-  display: flex; align-items: center; gap: clamp(12px, 2vw, 32px);
-  margin-top: 24px; color: var(--night-text);
+  display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px);
+  margin: clamp(40px, 6vw, 88px) 0 -.4em; color: var(--night-text);
+  font-size: clamp(96px, 26vw, 400px);
 }
-.foot-mark svg { width: clamp(64px, 15vw, 236px); height: auto; flex: none; }
-.foot-mark span { font: 900 clamp(96px, 26vw, 400px)/.78 var(--f-display); letter-spacing: -.05em; }
-.foot-legal { margin-top: 32px; font-size: 12px; letter-spacing: .06em; color: var(--night-muted); }
+.foot-mark svg { width: .59em; height: auto; flex: none; }
+.foot-mark span { font: 900 1em/.78 var(--f-display); letter-spacing: -.05em; }
 
 /* =====================================================================
    Mobile booking dock
@@ -852,7 +855,6 @@ section.tone-mid { background-color: var(--mid); --muted: #2f2e2b; --line: rgba(
   .tabs { flex-wrap: wrap; }
   .tab { flex: 1 1 50%; border-bottom: 1px solid var(--line); }
   .tab:nth-child(2n) { border-right: 0; }
-  .footer { padding-bottom: 96px; }
 }
 
 @media (max-width: 380px) {
@@ -871,7 +873,7 @@ section.tone-mid { background-color: var(--mid); --muted: #2f2e2b; --line: rgba(
   .stat { padding-right: 10px; }
   .stat + .stat { padding-left: 12px; }
   .stat dd { font-size: 26px; }
-  .foot-mark span { font-size: 22vw; }
+  .foot-mark { font-size: 22vw; }
   .btn-lg { padding: 0 18px; font-size: 15px; }
   .btn { white-space: normal; text-align: center; line-height: 1.15; }
   .seg span { padding: 0 10px; font-size: 13px; }
